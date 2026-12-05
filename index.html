@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Connecting Raleigh</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f2f3e9;
+            color: #344b35;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(110deg, #304b35, #68845b);
+            color: #f5f7e9;
+            padding: 22px 28px;
+            border-bottom: 3px solid #b7c99b;
+        }
+
+        h1 {
+            font-family: 'DotGothic16', monospace;
+            font-weight: normal;
+            margin: 0;
+            font-size: 42px;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            font-family: 'DotGothic16', monospace;
+            margin: 8px 0 0;
+            font-size: 17px;
+            letter-spacing: 1px;
+            color: #e0e9ce;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            padding: 24px;
+            overflow-y: auto;
+            border-right: 2px solid #a6b497;
+            background-color: #f2f3e9;
+        }
+
+        #map {
+            flex: 1;
+            min-width: 0;
+        }
+
+        h2 {
+            font-family: 'DotGothic16', monospace;
+            font-size: 23px;
+            font-weight: normal;
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #354f36;
+        }
+
+        p {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #b9c5ab;
+            margin: 25px 0;
+        }
+
+        a {
+            color: #496a3e;
+            text-underline-offset: 4px;
+        }
+
+        a:hover {
+            color: #829b68;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            padding: 10px;
+            font-family: 'DotGothic16', monospace;
+            font-size: 16px;
+            cursor: pointer;
+            background: linear-gradient(#f9faf3, #dce6cf);
+            border: 1px solid #a6b497;
+            box-shadow: 2px 2px #c5cfb8;
+        }
+
+        label:hover {
+            background: #d7e3c6;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #58754a;
+            margin-right: 6px;
+        }
+
+        .trail {
+            display: inline-block;
+            width: 30px;
+            height: 4px;
+            background-color: #28733c;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        .park {
+            display: inline-block;
+            width: 28px;
+            height: 15px;
+            background-color: #c4d6a4;
+            border: 1px solid #829b68;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        .leaflet-popup-content-wrapper {
+            background-color: #f2f3e9;
+            color: #344b35;
+            border: 1px solid #b5c2a5;
+            border-radius: 5px;
+        }
+
+        .leaflet-popup-content {
+            font-family: Arial, sans-serif;
+            line-height: 1.7;
+        }
+
+        .leaflet-popup-content b {
+            font-family: 'DotGothic16', monospace;
+            font-size: 18px;
+            font-weight: normal;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background-color: #e7ebdd;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background-color: #a6b497;
+        }
+
+        .footer {
+            font-family: 'DotGothic16', monospace;
+            font-size: 13px;
+            letter-spacing: 1px;
+            color: #718267;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Connecting Raleigh</h1>
+        <p>Exploring the City's Greenway Network</p>
+    </header>
+
+    <div class="container">
+
+        <div class="sidebar">
+
+            <h2>About the Map</h2>
+
+            <p>
+                Raleigh's greenway network provides opportunities for
+                walking, biking, and outdoor recreation throughout the city.
+                This map shows the distribution of greenway trails and
+                their relationship to surrounding parks.
+            </p>
+
+            <p>
+                Click on a trail or park to learn more about it.
+                Use the layer controls to explore each dataset.
+            </p>
+
+            <hr>
+
+            <h2>Map Layers</h2>
+
+            <label>
+                <input type="checkbox" id="trails" checked>
+                Greenway Trails
+            </label>
+
+            <label>
+                <input type="checkbox" id="parks" checked>
+                Raleigh Parks
+            </label>
+
+            <hr>
+
+            <h2>Legend</h2>
+
+            <p><span class="trail"></span> Greenway Trails</p>
+            <p><span class="park"></span> Park Boundaries</p>
+
+            <hr>
+
+            <h2>Related Article</h2>
+
+            <p>
+                <a href="https://www.wunc.org/environment/2026-08-12/story-of-raleigh-greenway-system" target="_blank" rel="noopener">
+                    The Story of Raleigh's Greenway System
+                </a>
+            </p>
+
+            <p>
+                This article discusses the history of Raleigh's
+                greenways and their importance to the community.
+            </p>
+
+            <hr>
+
+            <h2>Data Sources</h2>
+
+            <p>
+                <a href="https://data.raleighnc.gov/" target="_blank" rel="noopener">
+                    City of Raleigh Open Data
+                </a>
+            </p>
+
+            <p>Raleigh Greenway Trails and Raleigh Parks</p>
+
+            <p>Basemap: OpenStreetMap</p>
+
+            <p>
+                Font:
+                <a href="https://fonts.google.com/specimen/DotGothic16" target="_blank" rel="noopener">
+                    DotGothic16
+                </a>
+            </p>
+
+            <hr>
+
+            <p class="footer">
+                Web Mapping Final Project<br>
+                Fall 2026
+            </p>
+
+        </div>
+
+        <div id="map"></div>
+
+    </div>
+
+    <script>
+
+        // Create the map
+        var map = L.map('map').setView([35.82, -78.64], 11);
+
+        // Add basemap
+        L.tileLayer(
+            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }
+        ).addTo(map);
+
+        L.control.scale().addTo(map);
+
+        // Create layer groups
+        var parkLayer = L.layerGroup().addTo(map);
+        var trailLayer = L.layerGroup().addTo(map);
+
+        // Load parks
+        fetch('assets/parks.geojson')
+            .then(response => response.json())
+            .then(data => {
+
+                L.geoJSON(data, {
+                    style: {
+                        color: '#829b68',
+                        weight: 1,
+                        fillColor: '#c4d6a4',
+                        fillOpacity: 0.6
+                    },
+
+                    onEachFeature: function(feature, layer) {
+                        var p = feature.properties;
+
+                        layer.bindPopup(
+                            '<b>' + (p.NAME || 'Raleigh Park') + '</b><br>' +
+                            'Park Type: ' + (p.PARK_TYPE || 'Not listed') + '<br>' +
+                            'Address: ' + (p.ADDRESS || 'Not listed') + '<br>' +
+                            'Acres: ' + (p.MAP_ACRES == null ? 'Not listed' : Number(p.MAP_ACRES).toFixed(1))
+                        );
+                    }
+                }).addTo(parkLayer);
+
+                // Load greenway trails
+                fetch('assets/greenways.geojson')
+                    .then(response => response.json())
+                    .then(data => {
+
+                        L.geoJSON(data, {
+                            filter: function(feature) {
+                                return feature.properties.STATUS === 'Existing';
+                            },
+
+                            style: {
+                                color: '#28733c',
+                                weight: 3,
+                                opacity: 0.9
+                            },
+
+                            onEachFeature: function(feature, layer) {
+                                var p = feature.properties;
+
+                                layer.bindPopup(
+                                    '<b>' + (p.TRAIL_NAME || 'Greenway Trail') + '</b><br>' +
+                                    'Surface: ' + (p.MATERIAL || 'Not listed') + '<br>' +
+                                    'Status: ' + (p.GWSTATUS || p.STATUS || 'Not listed') + '<br>' +
+                                    'Segment Length: ' +
+                                    (p.MAP_MILES == null ? 'Not listed' : Number(p.MAP_MILES).toFixed(2) + ' miles')
+                                );
+                            }
+                        }).addTo(trailLayer);
+
+                    });
+
+            });
+
+        // Greenway layer toggle
+        document.getElementById('trails').addEventListener('change', function() {
+            if (this.checked) {
+                map.addLayer(trailLayer);
+            } else {
+                map.removeLayer(trailLayer);
+            }
+        });
+
+        // Park layer toggle
+        document.getElementById('parks').addEventListener('change', function() {
+            if (this.checked) {
+                map.addLayer(parkLayer);
+            } else {
+                map.removeLayer(parkLayer);
+            }
+        });
+
+    </script>
+
+</body>
+</html>
